@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>У Саныча — кофейня</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a; --fg:#f2f2f2; --panel:#161616;
+  --font:'Archivo Black','Arial Black',Impact,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0a0a0a;--fg:#f2f2f2;--panel:#161616}
+}
+:root[data-theme="dark"]{--bg:#0a0a0a;--fg:#f2f2f2;--panel:#161616}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-weight:900;text-transform:uppercase;overflow-x:hidden}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;padding:16px 5vw;background:var(--bg);border-bottom:4px solid var(--fg);font-size:12px;letter-spacing:.08em}
+header a{color:inherit;text-decoration:none;padding:6px 10px;transition:background .25s,color .25s}
+header a:hover,header a:active{background:var(--fg);color:var(--bg)}
+.hero{min-height:80vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw;overflow:hidden;padding:8vh 5vw;background:var(--panel);color:var(--fg)}
+.hero h1{font-size:clamp(36px,8vw,110px);line-height:.9;letter-spacing:-.02em;animation:up .9s ease both}
+.hero p{margin-top:28px;font-size:clamp(12px,1.8vw,18px);letter-spacing:.12em;animation:up .9s .25s ease both}
+.cup{position:relative;height:min(62vh,520px);transform-origin:left center;will-change:transform,opacity}
+.cup canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.cup canvas:active{cursor:grabbing}
+.hint{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;letter-spacing:.2em;opacity:.6;pointer-events:none}
+@media(max-width:700px){.hero{grid-template-columns:1fr;gap:2vh}.hero h1{font-size:15vw}.cup{height:44vh}}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.menu{padding:10vh 5vw}
+.menu h2{font-size:clamp(28px,6vw,64px);line-height:1;margin-bottom:6vh}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 16px;border-top:4px solid var(--fg);font-size:clamp(16px,3vw,28px);cursor:default;opacity:0;transform:translateX(-60px);transition:opacity .7s ease,transform .7s ease,background .25s,color .25s}
+.row:last-child{border-bottom:4px solid var(--fg)}
+.row.in{opacity:1;transform:none}
+.row:hover,.row:active{background:var(--fg);color:var(--bg);transform:translateX(12px)}
+.row small{display:block;font-size:.4em;letter-spacing:.1em;margin-top:6px;opacity:.7}
+.price{white-space:nowrap}
+footer{padding:8vh 5vw;background:var(--panel);color:var(--fg);font-size:clamp(12px,1.8vw,16px);letter-spacing:.1em;line-height:1.7}
+footer b{display:block;font-size:clamp(22px,4.5vw,40px);letter-spacing:-.01em;margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){.row{opacity:1;transform:none}.hero h1,.hero p{animation:none}}
+</style>
+</head>
+<body>
+<header><a href="#top">У Саныча</a><a href="#menu">Меню</a></header>
+<section class="hero" id="top">
+  <div class="hero-text">
+    <h1>У<br>Саныча</h1>
+    <p>Кофейня. Просто хороший кофе.</p>
+  </div>
+  <div class="cup" id="cup"><canvas id="cv"></canvas><span class="hint">← Покрути →</span></div>
+</section>
+<section class="menu" id="menu">
+  <h2>Меню</h2>
+  <div class="row"><span>Эспрессо</span><span class="price">100 ₽</span></div>
+  <div class="row"><span>Американо</span><span class="price">110 ₽</span></div>
+  <div class="row"><span>Латте</span><span class="price">120 ₽</span></div>
+  <div class="row"><span>Капучино</span><span class="price">140 ₽</span></div>
+  <div class="row"><span>Раф</span><span class="price">150 ₽</span></div>
+  <div class="row"><span>Флэт уайт</span><span class="price">160 ₽</span></div>
+  <div class="row"><span>Раф на кокосовом</span><span class="price">175 ₽</span></div>
+</section>
+<footer>
+  <b>У Саныча</b>
+  Ежедневно 8:00–22:00<br>Заходи — налью.
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  var wrap=document.getElementById('cup'),cv=document.getElementById('cv');
+  try{
+    var r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    var s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,0.1,50);
+    cam.position.set(0,3.2,8.5);cam.lookAt(0,0.1,0);
+    s.add(new THREE.AmbientLight(0xffffff,0.55));
+    var d=new THREE.DirectionalLight(0xffffff,0.9);d.position.set(3,6,4);s.add(d);
+    var b=new THREE.DirectionalLight(0xffffff,0.35);b.position.set(-4,2,-4);s.add(b);
+    var white=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:0.45,side:THREE.DoubleSide});
+    var black=new THREE.MeshStandardMaterial({color:0x050505,roughness:0.25});
+    var V=function(x,y){return new THREE.Vector2(x,y)};
+    var g=new THREE.Group();
+    var cup=new THREE.Mesh(new THREE.LatheGeometry([V(0,0),V(0.9,0),V(1.0,0.1),V(1.25,0.9),V(1.32,1.5),V(1.22,1.5),V(1.15,0.9),V(0.85,0.25),V(0,0.2)],48),white);
+    g.add(cup);
+    var coffee=new THREE.Mesh(new THREE.CircleGeometry(1.2,48),black);
+    coffee.rotation.x=-Math.PI/2;coffee.position.y=1.28;g.add(coffee);
+    var saucer=new THREE.Mesh(new THREE.LatheGeometry([V(0,0),V(1.2,0),V(1.9,0.15),V(2.05,0.24),V(1.98,0.24),V(1.2,0.08),V(0,0.08)],64),white);
+    saucer.position.y=-0.08;g.add(saucer);
+    var handle=new THREE.Mesh(new THREE.TorusGeometry(0.45,0.09,14,28,Math.PI),white);
+    handle.position.set(1.28,0.95,0);handle.rotation.z=-Math.PI/2;g.add(handle);
+    g.position.y=-0.8;g.scale.setScalar(1.15);s.add(g);
+    function size(){var w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+    if('ResizeObserver' in window)new ResizeObserver(size).observe(wrap);else window.addEventListener('resize',size);
+    size();
+    var drag=false,lx=0,vel=0.006;g.rotation.y=-0.6;
+    cv.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;cv.setPointerCapture(e.pointerId)});
+    cv.addEventListener('pointermove',function(e){if(!drag)return;vel=(e.clientX-lx)*0.01;g.rotation.y+=vel;lx=e.clientX});
+    var end=function(){drag=false};
+    cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+    (function loop(){
+      if(!drag){g.rotation.y+=vel;vel+=(0.006-vel)*0.03}
+      r.render(s,cam);requestAnimationFrame(loop);
+    })();
+  }catch(e){wrap.style.display='none'}
+  var tick=false;
+  function onScroll(){
+    if(tick)return;tick=true;
+    requestAnimationFrame(function(){
+      var p=Math.min(1,window.scrollY/(window.innerHeight*0.7));
+      wrap.style.transform='translateX('+(-p*35)+'vw) scaleX('+(1-p)+')';
+      wrap.style.opacity=1-p*p;
+      tick=false;
+    });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+</script>
+<script>
+(function(){
+  var rows=document.querySelectorAll('.row');
+  if(!('IntersectionObserver' in window)){rows.forEach(function(r){r.classList.add('in')});return}
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var i=Array.prototype.indexOf.call(rows,e.target);
+        e.target.style.transitionDelay=(i%4)*90+'ms,'+(i%4)*90+'ms,0s,0s';
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:.2});
+  rows.forEach(function(r){io.observe(r)});
+})();
+</script>
+<script>
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var els=document.querySelectorAll('.hero-text,.menu h2,.row');
+  els.forEach(function(e){e.style.transformOrigin='right center'});
+  var tick=false;
+  function upd(){
+    var top=80;
+    els.forEach(function(e){
+      var r=e.getBoundingClientRect();
+      var p=Math.max(0,Math.min(1,(top-r.top)/(r.height+top)));
+      e.style.scale=(1-p)+' 1';
+    });
+    tick=false;
+  }
+  function on(){if(!tick){tick=true;requestAnimationFrame(upd)}}
+  window.addEventListener('scroll',on,{passive:true});
+  window.addEventListener('resize',on);upd();
+})();
+</script>
+</body>
+</html>
